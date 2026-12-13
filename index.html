@@ -246,6 +246,19 @@ body.locked .lock{display:flex}
 .linkbtn{background:none;border:0;color:var(--on-black-muted);text-decoration:underline;cursor:pointer;margin-top:18px;font-size:14px}
 .lock :focus-visible{outline-color:var(--gold)}
 .sec-grid{display:grid;gap:8px;margin-top:10px}
+/* Quién (personas en tarjetas) */
+.who{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.who-lbl{font-size:14px;font-weight:600;color:var(--muted);margin:0 0 6px}
+.split{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.split-row{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:2px 0}
+.split-row b{font-family:"Chakra Petch",Figtree,system-ui,sans-serif;white-space:nowrap}
+.split-row.minus{color:var(--green)}
+.split-row.ok b{color:var(--green)}
+.split-row.unk{color:var(--muted)}
+.share{margin-top:10px;padding:7px 12px;font-size:14px}
+.who-sel{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:2px 8px;font-size:16px;margin-top:4px;max-width:100%}
+.people{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.people span{display:flex;align-items:center;gap:4px;background:var(--sheet);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 12px;font-weight:600}
 .sec-grid input{border:1px solid var(--line);background:var(--sheet);border-radius:12px;padding:11px 12px;min-width:0;width:100%}
 .lock-in p.lock-hi{margin:0 0 6px;color:var(--gold);font-size:20px;font-weight:700;text-shadow:var(--glow)}
 /* sin zoom: ni pellizcando ni con doble toque; inputs de 16px para que iPhone no acerque al escribir */
@@ -288,7 +301,7 @@ input,select,textarea{font-size:max(16px,1em)}
     <button class="tile" data-go="semana"><img src="icons/sec-semana.svg" alt=""><b>Semana</b><small id="tsSemana">Tus gastos</small></button>
     <button class="tile" data-go="mes"><img src="icons/sec-mes.svg" alt=""><b>Mes</b><small id="tsMes">Tu resumen</small></button>
     <button class="tile" data-go="tarjetas"><img src="icons/sec-tarjetas.svg" alt=""><b>Tarjetas</b><small id="tsTarjetas">Banamex y BanCoppel</small></button>
-    <button class="tile" data-go="super"><img src="icons/sec-hygiene.svg" alt=""><b>Hygiene</b><small id="tsSuper">Tu lista</small></button>
+    <button class="tile" data-go="super"><img src="icons/sec-compras.svg" alt=""><b>Compras</b><small id="tsSuper">Tu lista</small></button>
     <button class="tile" data-go="fijos"><img src="icons/sec-fijos.svg" alt=""><b>Fijos</b><small id="tsFijos">Lo que pagas sí o sí</small></button>
     <button class="tile" data-go="ajustes"><img src="icons/sec-ajustes.svg" alt=""><b>Ajustes</b><small>Ingreso, PIN y respaldo</small></button>
   </div>
@@ -377,6 +390,8 @@ input,select,textarea{font-size:max(16px,1em)}
       <button id="tCompra" aria-pressed="true">Compra</button>
       <button id="tPago" aria-pressed="false">Pago</button>
     </div>
+    <p class="who-lbl" id="ccWhoLbl">¿De quién es?</p>
+    <div class="who" id="ccWho" role="group" aria-label="Persona"></div>
     <input id="ccConcept" type="text" maxlength="60" placeholder="¿Qué fue? Ej. Tenis, gasolina">
     <div class="two">
       <input id="ccDate" type="date" aria-label="Fecha">
@@ -391,11 +406,16 @@ input,select,textarea{font-size:max(16px,1em)}
   <h2>Fechas de tus tarjetas</h2>
 
   <div id="ccCfg"></div>
+  <p class="hint">Fechas fijas de tus tarjetas. No se pueden editar desde la app.</p>
+
+  <h2>Quién usa tus tarjetas</h2>
+  <p class="hint" style="margin-top:-4px">Al quitar a alguien, sus movimientos se quedan guardados.</p>
+  <div class="people" id="ccPeople"></div>
 </section>
 
 <section id="super" hidden>
   <div class="shop-top">
-    <h2>Personal Hygiene</h2>
+    <h2>Por comprar</h2>
     <button class="btn ghost" id="shopReset">Nueva compra</button>
   </div>
   <p class="progress" id="shopProg"></p>
@@ -480,7 +500,7 @@ input,select,textarea{font-size:max(16px,1em)}
   <button data-tab="mes"><img src="icons/sec-mes.svg" alt="">Mes</button>
   <button data-tab="fijos"><img src="icons/sec-fijos.svg" alt="">Fijos</button>
   <button data-tab="tarjetas"><img src="icons/sec-tarjetas.svg" alt="">Tarjetas</button>
-  <button data-tab="super"><img src="icons/sec-hygiene.svg" alt="">Hygiene</button>
+  <button data-tab="super"><img src="icons/sec-compras.svg" alt="">Compras</button>
   <button data-tab="ajustes"><img src="icons/sec-ajustes.svg" alt="">Ajustes</button>
 </div></nav>
 
@@ -498,9 +518,9 @@ let cat=CATS[0];
 const LEGACY="mis-gastos", VAULT="mis-gastos-vault", FAILS="mis-gastos-fails";
 // ¡No cambies estos nombres! Son donde viven tus datos; si cambian, la app ya no los encontraría.
 const VAULT_PREV="mis-gastos-vault-prev"; // copia de seguridad automática (la última vez que abriste la app)
-const SCHEMA=2; // sube este número solo si cambias la forma de los datos, y agrega el paso en migrate()
+const SCHEMA=3; // sube este número solo si cambias la forma de los datos, y agrega el paso en migrate()
 const ITER=600000;
-const DEFAULT_STATE=()=>({income:0,payday:1,savingPct:10,autoLock:5,fixed:[],expenses:[],cards:{},cardMoves:[]});
+const DEFAULT_STATE=()=>({income:0,payday:1,savingPct:10,autoLock:5,fixed:[],expenses:[],cards:{},cardMoves:[],people:["Joshua"]});
 const DEFAULT_SHOP=()=>["Cera","Desodorante","Cremas","Navajas"].map((n,i)=>({id:"s"+i,name:n,done:false}));
 let key=null, salt=null, pinLen=null, writing=Promise.resolve();
 const enc=new TextEncoder(), dec=new TextDecoder();
@@ -539,6 +559,20 @@ function migrate(st){
       settle(card.id,st.cardMoves);
     });
   }
+  if(from<3){
+    // v3: nuevas fechas de corte/pago (Banamex 8/28, BanCoppel 20/16). Los pagos pendientes se reacomodan
+    // con las fechas nuevas; lo que ya está en el historial no se toca.
+    CARDS.forEach(card=>{
+      const act=st.cardMoves.filter(m=>m.card===card.id&&!m.arch);
+      act.forEach(m=>{if(m.type==="pago")delete m.due});
+      act.filter(m=>m.type==="pago").sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id)).forEach(p=>{
+        const known=act.filter(m=>m.type==="compra"||m.due);
+        p.due=assignDue(card.id,p.date,known);
+      });
+      settle(card.id,st.cardMoves);
+    });
+  }
+  if(!Array.isArray(st.people)||!st.people.length)st.people=["Joshua"];
   st.schema=SCHEMA;
   return st;
 }
@@ -718,10 +752,25 @@ function renderPastMonths(){
 
 /* ---------- tarjetas ---------- */
 const CARDS=[
-  {id:"banamex",name:"Banamex",logo:"icons/banamex.png",def:{pay:10,cut:8}},
-  {id:"bancoppel",name:"BanCoppel",logo:"icons/bancoppel.png",def:{pay:16,cut:19}}
+  {id:"banamex",name:"Banamex",logo:"icons/banamex.png",def:{pay:28,cut:8}},
+  {id:"bancoppel",name:"BanCoppel",logo:"icons/bancoppel.png",def:{pay:16,cut:20}}
 ];
-let ccSel="banamex", ccType="compra";
+let ccSel="banamex", ccType="compra", ccWho=null;
+const GENERAL="__general";
+const people=()=>{if(!Array.isArray(state.people)||!state.people.length)state.people=["Joshua"];return state.people};
+// desglose por persona de un estado de cuenta
+function splitFor(moves){
+  const owe={},order=[];let general=0;
+  const add=(k,v)=>{if(!(k in owe)){owe[k]=0;order.push(k)}owe[k]+=v};
+  people().forEach(p=>{owe[p]=0;order.push(p)});
+  moves.forEach(m=>{
+    if(m.type==="compra")add(m.who&&m.who!==GENERAL?m.who:"Sin asignar",m.amount);
+    else if(m.who&&m.who!==GENERAL)add(m.who,-m.amount);
+    else general+=m.amount;
+  });
+  const used=new Set(moves.map(m=>m.who&&m.who!==GENERAL?m.who:(m.type==="compra"?"Sin asignar":null)));
+  return {rows:order.filter(k=>used.has(k)).map(k=>({name:k,amt:Math.round(owe[k]*100)/100})),general};
+}
 function cfg(id){
   // fechas fijas definidas en el código (no se editan desde la app)
   return Object.assign({},CARDS.find(x=>x.id===id).def);
@@ -795,6 +844,23 @@ function renderCards(){
       body.append(when,amt);
       if(st.textContent)body.append(st);
       Object.entries(totals).filter(([k,v])=>k<nk&&v>0).sort().forEach(([k,v])=>{const sm=document.createElement("small");sm.className="overdue";sm.textContent=`Pendiente del ${shortFmt.format(parseIso(k))}: ${money(v)}`;body.append(sm)});
+      if(hasCharges){
+        const sp=splitFor(activeMoves(card.id).filter(m=>{const d=moveDue(m);return d&&iso(d)===nk}));
+        const box=document.createElement("div");box.className="split";
+        sp.rows.forEach(r=>{
+          const row=document.createElement("div");row.className="split-row"+(r.name==="Sin asignar"?" unk":r.amt<=0?" ok":"");
+          const a=document.createElement("span");a.textContent=r.name;
+          const b=document.createElement("b");b.textContent=r.amt<=0?"Pagado ✓":money(r.amt);
+          row.append(a,b);box.append(row);
+        });
+        if(sp.general>0){
+          const row=document.createElement("div");row.className="split-row minus";
+          row.innerHTML="<span>Pagos generales</span><b></b>";row.querySelector("b").textContent="−"+money(sp.general);box.append(row);
+        }
+        const sh=document.createElement("button");sh.className="btn ghost share";sh.textContent="Compartir desglose";
+        sh.onclick=()=>shareSplit(card,nd,sp,net);
+        box.append(sh);body.append(box);
+      }
       const later=Object.entries(totals).filter(([k,v])=>k>nk&&v>0).sort();
       later.slice(0,2).forEach(([k,v])=>{const sm=document.createElement("small");sm.textContent=`Después: ${shortFmt.format(parseIso(k))} · ${money(v)}`;body.append(sm)});
     }
@@ -812,6 +878,30 @@ function renderCards(){
   $("tPago").setAttribute("aria-pressed",ccType==="pago");
   $("ccConcept").placeholder=ccType==="pago"?"Ej. Pago quincena (opcional)":"¿Qué fue? Ej. Tenis, gasolina";
   if(!$("ccDate").value)$("ccDate").value=iso(t);
+  // ¿de quién?
+  const ppl=people();
+  const opts=ccType==="pago"?[GENERAL,...ppl]:ppl;
+  if(!opts.includes(ccWho))ccWho=opts[0];
+  $("ccWhoLbl").textContent=ccType==="pago"?"¿Quién pagó?":"¿De quién es?";
+  const wb=$("ccWho");wb.innerHTML="";
+  opts.forEach(p=>{
+    const b=document.createElement("button");b.className="chip";b.textContent=p===GENERAL?"General (todos)":p;
+    b.setAttribute("aria-pressed",p===ccWho);b.onclick=()=>{ccWho=p;renderCards()};wb.append(b);
+  });
+  const addB=document.createElement("button");addB.className="chip";addB.textContent="+ Persona";
+  addB.onclick=addPerson;wb.append(addB);
+  const pb=$("ccPeople");pb.innerHTML="";
+  ppl.forEach(p=>{
+    const sp=document.createElement("span");sp.append(p);
+    const x=document.createElement("button");x.className="del";x.textContent="×";x.setAttribute("aria-label","Quitar a "+p);
+    x.onclick=()=>{
+      if(ppl.length<=1){toast("Debe quedar al menos una persona",true);return}
+      if(!confirm(`¿Quitar a "${p}"? Sus movimientos se quedan guardados.`))return;
+      state.people=ppl.filter(x=>x!==p);persist();render();
+    };
+    sp.append(x);pb.append(sp);
+  });
+  const ab=document.createElement("button");ab.className="chip";ab.textContent="+ Agregar persona";ab.onclick=addPerson;pb.append(ab);
   // listas separadas por tarjeta
   const box=$("ccLists");box.innerHTML="";
   CARDS.forEach(card=>{
@@ -827,7 +917,14 @@ function renderCards(){
       const b=document.createElement("b");b.textContent=m.concept||(m.type==="pago"?"Pago a la tarjeta":"Compra");
       const sm=document.createElement("small");const d=moveDue(m);
       sm.textContent=shortFmt.format(parseIso(m.date))+(m.type==="pago"?" · Pago":d?` · Se paga el ${shortFmt.format(d)}`:"");
-      w.append(b,sm);
+      const sel=document.createElement("select");sel.className="who-sel";sel.setAttribute("aria-label","Persona del movimiento");
+      const names=[...(m.type==="pago"?[GENERAL]:[]),...people()];
+      if(m.who&&!names.includes(m.who))names.push(m.who);
+      if(!m.who){const o=document.createElement("option");o.value="";o.textContent="Sin asignar";sel.append(o)}
+      names.forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n===GENERAL?"General (todos)":n;sel.append(o)});
+      sel.value=m.who||"";
+      sel.onchange=()=>{if(sel.value){m.who=sel.value;persist();render()}};
+      w.append(b,sm,document.createElement("br"),sel);
       const a=document.createElement("span");a.className="amt"+(m.type==="pago"?" pay":"");a.textContent=(m.type==="pago"?"−":"")+money(m.amount);
       const del=document.createElement("button");del.className="del";del.textContent="×";del.setAttribute("aria-label","Borrar movimiento "+b.textContent);
       del.onclick=()=>{if(!confirm("¿Borrar este movimiento?"))return;state.cardMoves=state.cardMoves.filter(x=>x.id!==m.id);settle(card.id);persist();render()};
@@ -870,13 +967,30 @@ function renderCards(){
     });
   }
 }
-$("tCompra").onclick=()=>{ccType="compra";renderCards()};
-$("tPago").onclick=()=>{ccType="pago";renderCards()};
+function addPerson(){
+  const n=(prompt("Nombre de la persona (ej. Mamá, Papá, Hermano):")||"").trim().slice(0,20);
+  if(!n)return;
+  if(n===GENERAL||people().some(p=>p.toLowerCase()===n.toLowerCase())){toast("Esa persona ya está",true);return}
+  state.people.push(n);ccWho=n;persist();render();
+}
+async function shareSplit(card,nd,sp,net){
+  const lines=[`💳 ${card.name} · pago ${shortFmt.format(nd)}`];
+  sp.rows.forEach(r=>lines.push(`• ${r.name}: ${r.amt<=0?"pagado ✓":money(r.amt)}`));
+  if(sp.general>0)lines.push(`• Pagos generales: −${money(sp.general)}`);
+  lines.push(`Total a pagar: ${money(Math.max(0,net))}`);
+  const text=lines.join("\n");
+  try{
+    if(navigator.share){await navigator.share({text});return}
+    await navigator.clipboard.writeText(text);toast("✓ Desglose copiado");
+  }catch(e){if(e&&e.name!=="AbortError")toast("No se pudo compartir",true)}
+}
+$("tCompra").onclick=()=>{ccType="compra";ccWho=null;renderCards()};
+$("tPago").onclick=()=>{ccType="pago";ccWho=null;renderCards()};
 $("ccSave").onclick=()=>{
   const v=parseMoney($("ccAmt").value), d=$("ccDate").value;
   if(!d){$("ccErr").textContent="Elige la fecha.";return}
   if(!(v>0)){$("ccErr").textContent="Escribe un monto mayor a cero.";$("ccAmt").focus();return}
-  const mv={id:uid(),card:ccSel,type:ccType,concept:$("ccConcept").value.trim(),date:d,amount:v};
+  const mv={id:uid(),card:ccSel,type:ccType,who:ccWho||people()[0],concept:$("ccConcept").value.trim(),date:d,amount:v};
   if(ccType==="pago")mv.due=assignDue(ccSel,d,state.cardMoves);
   state.cardMoves.push(mv);
   const closed=settle(ccSel);
