@@ -259,6 +259,16 @@ body.locked .lock{display:flex}
 .who-sel{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:2px 8px;font-size:16px;margin-top:4px;max-width:100%}
 .people{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .people span{display:flex;align-items:center;gap:4px;background:var(--sheet);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 12px;font-weight:600}
+/* Pantalla grande (PC) */
+@media (min-width:900px){
+  .wrap,nav .in{max-width:980px}
+  .wrap{padding-top:28px}
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .sum{grid-template-columns:repeat(4,1fr)}
+  #ccTiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  #ccTiles .cc{margin:0}
+  nav button{font-size:13px}
+}
 .sec-grid input{border:1px solid var(--line);background:var(--sheet);border-radius:12px;padding:11px 12px;min-width:0;width:100%}
 .lock-in p.lock-hi{margin:0 0 6px;color:var(--gold);font-size:20px;font-weight:700;text-shadow:var(--glow)}
 /* sin zoom: ni pellizcando ni con doble toque; inputs de 16px para que iPhone no acerque al escribir */
