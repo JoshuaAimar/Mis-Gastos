@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#FFFFFF">
 <meta name="description" content="Registro semanal de gastos">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png?v=32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=32">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Money Club">
@@ -280,7 +280,7 @@ input,select,textarea{font-size:max(16px,1em)}
 <body class="locked home">
 <div class="lock" id="lock">
   <div class="lock-in">
-    <img src="icons/icon-192.png" alt="">
+    <img src="icons/icon-192.png?v=32" alt="">
     <h1>Money Club</h1>
     <p class="lock-hi" id="lockHi"></p>
     <p id="lockMsg">Cargando…</p>
@@ -294,7 +294,7 @@ input,select,textarea{font-size:max(16px,1em)}
 </div>
 <main class="wrap">
 <div class="appbar">
-  <button class="topbar" id="homeBtn" aria-label="Ir al inicio"><img src="icons/icon-192.png" alt="">Money Club <small>· Inicio</small></button>
+  <button class="topbar" id="homeBtn" aria-label="Ir al inicio"><img src="icons/icon-192.png?v=32" alt="">Money Club <small>· Inicio</small></button>
   <button class="logout" id="logoutBtn" aria-label="Cerrar la app"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M7 6.3a8 8 0 1 0 10 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Salir</button>
 </div>
 
@@ -308,12 +308,12 @@ input,select,textarea{font-size:max(16px,1em)}
   </div>
   <div class="tip"><span class="tip-ico" aria-hidden="true">💡</span><p><b>Tip del día</b><span id="tipText"></span></p></div>
   <div class="grid">
-    <button class="tile" data-go="semana"><img src="icons/sec-semana.svg" alt=""><b>Semana</b><small id="tsSemana">Tus gastos</small></button>
-    <button class="tile" data-go="mes"><img src="icons/sec-mes.svg" alt=""><b>Mes</b><small id="tsMes">Tu resumen</small></button>
-    <button class="tile" data-go="tarjetas"><img src="icons/sec-tarjetas.svg" alt=""><b>Tarjetas</b><small id="tsTarjetas">Banamex y BanCoppel</small></button>
-    <button class="tile" data-go="super"><img src="icons/sec-compras.svg" alt=""><b>Compras</b><small id="tsSuper">Tu lista</small></button>
-    <button class="tile" data-go="fijos"><img src="icons/sec-fijos.svg" alt=""><b>Fijos</b><small id="tsFijos">Lo que pagas sí o sí</small></button>
-    <button class="tile" data-go="ajustes"><img src="icons/sec-ajustes.svg" alt=""><b>Ajustes</b><small>Ingreso, PIN y respaldo</small></button>
+    <button class="tile" data-go="semana"><img src="icons/sec-semana.svg?v=32" alt=""><b>Semana</b><small id="tsSemana">Tus gastos</small></button>
+    <button class="tile" data-go="mes"><img src="icons/sec-mes.svg?v=32" alt=""><b>Mes</b><small id="tsMes">Tu resumen</small></button>
+    <button class="tile" data-go="tarjetas"><img src="icons/sec-tarjetas.svg?v=32" alt=""><b>Tarjetas</b><small id="tsTarjetas">Banamex y BanCoppel</small></button>
+    <button class="tile" data-go="super"><img src="icons/sec-compras.svg?v=32" alt=""><b>Compras</b><small id="tsSuper">Tu lista</small></button>
+    <button class="tile" data-go="fijos"><img src="icons/sec-fijos.svg?v=32" alt=""><b>Fijos</b><small id="tsFijos">Lo que pagas sí o sí</small></button>
+    <button class="tile" data-go="ajustes"><img src="icons/sec-ajustes.svg?v=32" alt=""><b>Ajustes</b><small>Ingreso, PIN y respaldo</small></button>
   </div>
 </section>
 
@@ -506,12 +506,12 @@ input,select,textarea{font-size:max(16px,1em)}
   </div>
 </div>
 <nav><div class="in">
-  <button data-tab="semana"><img src="icons/sec-semana.svg" alt="">Semana</button>
-  <button data-tab="mes"><img src="icons/sec-mes.svg" alt="">Mes</button>
-  <button data-tab="fijos"><img src="icons/sec-fijos.svg" alt="">Fijos</button>
-  <button data-tab="tarjetas"><img src="icons/sec-tarjetas.svg" alt="">Tarjetas</button>
-  <button data-tab="super"><img src="icons/sec-compras.svg" alt="">Compras</button>
-  <button data-tab="ajustes"><img src="icons/sec-ajustes.svg" alt="">Ajustes</button>
+  <button data-tab="semana"><img src="icons/sec-semana.svg?v=32" alt="">Semana</button>
+  <button data-tab="mes"><img src="icons/sec-mes.svg?v=32" alt="">Mes</button>
+  <button data-tab="fijos"><img src="icons/sec-fijos.svg?v=32" alt="">Fijos</button>
+  <button data-tab="tarjetas"><img src="icons/sec-tarjetas.svg?v=32" alt="">Tarjetas</button>
+  <button data-tab="super"><img src="icons/sec-compras.svg?v=32" alt="">Compras</button>
+  <button data-tab="ajustes"><img src="icons/sec-ajustes.svg?v=32" alt="">Ajustes</button>
 </div></nav>
 
 <script>
@@ -762,8 +762,8 @@ function renderPastMonths(){
 
 /* ---------- tarjetas ---------- */
 const CARDS=[
-  {id:"banamex",name:"Banamex",logo:"icons/banamex.png",def:{pay:28,cut:8}},
-  {id:"bancoppel",name:"BanCoppel",logo:"icons/bancoppel.png",def:{pay:16,cut:20}}
+  {id:"banamex",name:"Banamex",logo:"icons/banamex.png?v=32",def:{pay:28,cut:8}},
+  {id:"bancoppel",name:"BanCoppel",logo:"icons/bancoppel.png?v=32",def:{pay:16,cut:20}}
 ];
 let ccSel="banamex", ccType="compra", ccWho=null;
 const GENERAL="__general";

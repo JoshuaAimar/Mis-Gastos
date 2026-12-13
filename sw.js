@@ -1,9 +1,9 @@
 // Cambia la versión cada vez que actualices los archivos para que el celular descargue lo nuevo.
-const VERSION = "mis-gastos-v31";
+const VERSION = "mis-gastos-v32";
 const CORE = ["./", "./index.html", "./manifest.webmanifest",
-  "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png",
-  "./icons/banamex.png", "./icons/bancoppel.png",
-  "./icons/sec-semana.svg", "./icons/sec-mes.svg", "./icons/sec-tarjetas.svg", "./icons/sec-hygiene.svg", "./icons/sec-compras.svg", "./icons/sec-ajustes.svg", "./icons/sec-fijos.svg"];
+  "./icons/icon-192.png?v=32", "./icons/icon-512.png?v=32", "./icons/apple-touch-icon.png?v=32",
+  "./icons/banamex.png?v=32", "./icons/bancoppel.png?v=32",
+  "./icons/sec-semana.svg?v=32", "./icons/sec-mes.svg?v=32", "./icons/sec-tarjetas.svg?v=32", "./icons/sec-hygiene.svg?v=32", "./icons/sec-compras.svg?v=32", "./icons/sec-ajustes.svg?v=32", "./icons/sec-fijos.svg?v=32"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
