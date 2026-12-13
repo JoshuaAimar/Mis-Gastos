@@ -269,6 +269,13 @@ body.locked .lock{display:flex}
   #ccTiles .cc{margin:0}
   nav button{font-size:13px}
 }
+/* Avatar */
+.avatar{position:absolute;right:8px;top:12px;width:110px;height:179px;z-index:1;pointer-events:none}
+.avatar svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+.avatar.pop{animation:avPop .45s ease-out}
+@keyframes avPop{0%{transform:translateY(6px) scale(.94);opacity:.4}100%{transform:none;opacity:1}}
+.welcome .hi,.welcome h1,.welcome .tag{padding-right:104px;position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){.avatar.pop{animation:none}}
 .sec-grid input{border:1px solid var(--line);background:var(--sheet);border-radius:12px;padding:11px 12px;min-width:0;width:100%}
 .lock-in p.lock-hi{margin:0 0 6px;color:var(--gold);font-size:20px;font-weight:700;text-shadow:var(--glow)}
 /* sin zoom: ni pellizcando ni con doble toque; inputs de 16px para que iPhone no acerque al escribir */
@@ -300,6 +307,7 @@ input,select,textarea{font-size:max(16px,1em)}
 
 <section id="inicio">
   <div class="welcome">
+    <div class="avatar" id="avatar" aria-hidden="true"></div>
     <p class="hi" id="hiTime">Hola</p>
     <h1 id="hiName">Joshua Aimar</h1>
     <p class="tag" id="hiTag"></p>
@@ -1122,6 +1130,81 @@ $("logoutBtn").onclick=async()=>{
   setTimeout(()=>{lock();bye.hidden=true},2200);
 };
 
+/* ---------- avatar ---------- */
+// Avatar de Joshua para Money Club (SVG). mood: feliz | tranquilo | preocupado | pasado | fiesta
+function avatarSVG(mood){
+  const S="#C98A5B", Sd="#B07448", H="#231812", G="#101010";
+  const faces={
+    feliz:{brows:'<path d="M63 60q6-4 12 0M85 60q6-4 12 0"/>',eyes:'<path d="M64 69q5-5 10 0M86 69q5-5 10 0" stroke-width="2.6"/>',mouth:'<path d="M70 82q10 10 20 0z" fill="#fff" stroke="#5A2E1C" stroke-width="2"/>',extra:'<circle cx="62" cy="78" r="4" fill="#E07A6A" opacity=".35"/><circle cx="98" cy="78" r="4" fill="#E07A6A" opacity=".35"/>'},
+    tranquilo:{brows:'<path d="M63 61h12M85 61h12"/>',eyes:'<circle cx="69" cy="68" r="2.6" fill="#1B120D" stroke="none"/><circle cx="91" cy="68" r="2.6" fill="#1B120D" stroke="none"/>',mouth:'<path d="M72 83q8 5 16 0" fill="none" stroke="#5A2E1C" stroke-width="2.4"/>',extra:''},
+    preocupado:{brows:'<path d="M63 62l12-4M85 58l12 4"/>',eyes:'<circle cx="69" cy="69" r="2.6" fill="#1B120D" stroke="none"/><circle cx="91" cy="69" r="2.6" fill="#1B120D" stroke="none"/>',mouth:'<path d="M72 86q4-4 8 0t8 0" fill="none" stroke="#5A2E1C" stroke-width="2.4"/>',extra:'<path d="M101 52q3 5 0 8q-3-3 0-8z" fill="#7CC8FF" stroke="none"/>'},
+    pasado:{brows:'<path d="M63 59l12 3M85 62l12-3"/>',eyes:'<path d="M66 65l6 6M72 65l-6 6M88 65l6 6M94 65l-6 6" stroke-width="2.4"/>',mouth:'<ellipse cx="80" cy="86" rx="5" ry="4" fill="#5A2E1C" stroke="none"/>',extra:'<path d="M101 50q3 5 0 8q-3-3 0-8zM57 54q3 5 0 8q-3-3 0-8z" fill="#7CC8FF" stroke="none"/>'},
+    fiesta:{brows:'<path d="M63 59q6-5 12 0M85 59q6-5 12 0"/>',eyes:'<path d="M64 69q5-5 10 0M86 69q5-5 10 0" stroke-width="2.6"/>',mouth:'<path d="M68 81q12 14 24 0z" fill="#fff" stroke="#5A2E1C" stroke-width="2"/>',extra:'<circle cx="62" cy="78" r="4" fill="#E07A6A" opacity=".35"/><circle cx="98" cy="78" r="4" fill="#E07A6A" opacity=".35"/><g stroke="none"><rect x="20" y="30" width="5" height="9" fill="#02FF68" transform="rotate(25 22 34)"/><rect x="132" y="40" width="5" height="9" fill="#FFD23F" transform="rotate(-20 134 44)"/><rect x="128" y="14" width="5" height="9" fill="#FF4D5E" transform="rotate(40 130 18)"/><rect x="30" y="8" width="5" height="9" fill="#7CC8FF" transform="rotate(-30 32 12)"/></g>'}
+  };
+  const f=faces[mood]||faces.tranquilo;
+  const armUp=mood==="fiesta";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 260" role="img" aria-label="Avatar de Joshua">
+<ellipse cx="80" cy="252" rx="46" ry="5" fill="#000" opacity=".25"/>
+<!-- tenis -->
+<g stroke="#9AA0A6" stroke-width="1.4">
+<path d="M44 236h28q4 0 4 6v4q0 3-3 3H40q-4 0-4-4q0-9 8-9z" fill="#F4F5F6"/>
+<path d="M88 236h28q8 0 8 9q0 4-4 4H87q-3 0-3-3v-4q0-6 4-6z" fill="#F4F5F6"/>
+<path d="M40 244h36M84 244h36" stroke="#C9CED3" stroke-width="2.4"/>
+<path d="M50 238l8 5M98 238l8 5" stroke="#B8BEC4" stroke-width="2"/>
+</g>
+<!-- jeans holgados -->
+<path d="M50 146h60l6 92H86l-6-70-6 70H44z" fill="#86A8CC"/>
+<path d="M80 168l-6 70h-6l7-74zM80 168l6 70h6l-7-74z" fill="#6F92B8" opacity=".6"/>
+<path d="M56 150l-4 80M104 150l4 80" stroke="#A9C3DE" stroke-width="6" opacity=".55" stroke-linecap="round"/>
+<path d="M44 232h30M86 232h30" stroke="#6C8DB2" stroke-width="2"/>
+<!-- brazos -->
+${armUp
+ ?`<path d="M44 104q-14-14-18-38" stroke="${S}" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="26" cy="62" r="7" fill="${S}"/>`
+ :`<path d="M40 118q-4 26 0 46" stroke="${S}" stroke-width="10" stroke-linecap="round" fill="none"/><ellipse cx="40" cy="170" rx="6.5" ry="8" fill="${S}"/>`}
+<path d="M120 118q4 26 0 46" stroke="${S}" stroke-width="10" stroke-linecap="round" fill="none"/><ellipse cx="120" cy="170" rx="6.5" ry="8" fill="${S}"/>
+<!-- playera negra oversize -->
+<path d="M58 96h44l22 10 6 26-14 4-4-12 2 30H46l2-30-4 12-14-4 6-26z" fill="${G}"/>
+${armUp?`<path d="M36 106l14-8 4 18-12 6z" fill="${G}"/>`:''}
+<path d="M68 96q12 9 24 0" fill="none" stroke="#2A2A2A" stroke-width="3"/>
+<rect x="70" y="112" width="26" height="22" rx="1" fill="#E6E6E1"/>
+<path d="M83 116q8 4 6 14" fill="none" stroke="#9A9A94" stroke-width="1"/>
+<path d="M72 138h22" stroke="#BDBDB6" stroke-width="1.2" stroke-dasharray="2 1.5"/>
+<!-- cuello y cabeza -->
+<rect x="73" y="86" width="14" height="12" rx="4" fill="${Sd}"/>
+<ellipse cx="54" cy="68" rx="5" ry="7" fill="${Sd}"/><ellipse cx="106" cy="68" rx="5" ry="7" fill="${Sd}"/>
+<path d="M56 62q0-30 24-30t24 30q0 30-24 32q-24-2-24-32z" fill="${S}"/>
+<!-- cabello -->
+<path d="M54 64q-2-36 28-36q26 0 24 34q-4-14-10-18q-8 6-26 6q-10 0-14 4z" fill="${H}"/>
+<!-- cara -->
+<g fill="none" stroke="#1B120D" stroke-width="2.4" stroke-linecap="round">${f.brows}</g>
+<g fill="none" stroke="#1B120D" stroke-width="2.2" stroke-linecap="round">${f.eyes}</g>
+<!-- lentes -->
+<g fill="none" stroke="#0E0E0E" stroke-width="2.8"><rect x="59" y="61" width="19" height="14" rx="3"/><rect x="82" y="61" width="19" height="14" rx="3"/><path d="M78 66h4M59 65l-5-1M101 65l5-1"/></g>
+<path d="M80 72q-2 5 1 6" fill="none" stroke="${Sd}" stroke-width="2" stroke-linecap="round"/>
+${f.mouth}${f.extra}
+</svg>`;
+}
+
+// elige la cara según cómo vas en la semana
+function avatarMood(){
+  if((state.cardMoves||[]).some(m=>m.arch===iso(today0())))return "fiesta";
+  if(!(state.income>0))return "tranquilo";
+  const budget=state.income-weeklySaving()-weeklyFixed();
+  const spent=state.expenses.filter(e=>inThisWeek(e.t)).reduce((a,e)=>a+e.amount,0);
+  const left=budget-spent;
+  if(left<0)return "pasado";
+  const r=budget>0?left/budget:0;
+  return r<.2?"preocupado":r<.5?"tranquilo":"feliz";
+}
+let lastMood=null;
+function renderAvatar(){
+  const mood=avatarMood(), el=$("avatar");
+  if(mood===lastMood&&el.firstChild)return;
+  el.innerHTML=avatarSVG(mood);
+  el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");
+  lastMood=mood;
+}
+
 /* ---------- inicio ---------- */
 const NAME="Joshua Aimar";
 const TAGS=["Bienvenido de vuelta al club 💚","Tu dinero, tus reglas.","Cada peso registrado cuenta.","Hoy es buen día para ahorrar.","El club te estaba esperando.","Pequeños pasos, grandes ahorros."];
@@ -1147,6 +1230,7 @@ function renderHome(){
   const sp=document.createElement("span");sp.textContent=NAME.split(" ").slice(1).join(" ");$("hiName").append(sp);
   $("hiTag").textContent=TAGS[dayIndex()%TAGS.length];
   $("tipText").textContent=TIPS[dayIndex()%TIPS.length];
+  renderAvatar();
   // semana
   const week=state.expenses.filter(e=>inThisWeek(e.t));
   const left=state.income-weeklySaving()-weeklyFixed()-week.reduce((a,e)=>a+e.amount,0);
