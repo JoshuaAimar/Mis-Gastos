@@ -270,11 +270,11 @@ body.locked .lock{display:flex}
   nav button{font-size:13px}
 }
 /* Avatar */
-.avatar{position:absolute;right:16px;top:14px;width:82px;height:133px;z-index:1;pointer-events:none}
+.avatar{position:absolute;right:16px;top:14px;width:70px;height:114px;z-index:1;pointer-events:none}
 .avatar svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
 .avatar.pop{animation:avPop .45s ease-out}
 @keyframes avPop{0%{transform:translateY(6px) scale(.94);opacity:.4}100%{transform:none;opacity:1}}
-.welcome .hi,.welcome h1,.welcome .tag{padding-right:96px;position:relative;z-index:1}
+.welcome .hi,.welcome h1,.welcome .tag{padding-right:var(--av-space,84px);position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){.avatar.pop{animation:none}}
 .sec-grid input{border:1px solid var(--line);background:var(--sheet);border-radius:12px;padding:11px 12px;min-width:0;width:100%}
 .lock-in p.lock-hi{margin:0 0 6px;color:var(--gold);font-size:20px;font-weight:700;text-shadow:var(--glow)}
@@ -1203,7 +1203,24 @@ function renderAvatar(){
   el.innerHTML=avatarSVG(mood);
   el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");
   lastMood=mood;
+  layoutAvatar();
 }
+// acomoda el avatar al espacio real: de arriba de la tarjeta hasta antes de la primera línea
+function layoutAvatar(){
+  const el=$("avatar"), w=el.parentElement, stat=w.querySelector(".stat");
+  if(!stat||!w.offsetHeight)return;
+  w.style.setProperty("--av-space","0px");            // mide el texto sin reservar espacio
+  const top=14, bottom=stat.offsetTop-6;               // 6px arriba de la línea
+  let h=Math.max(90,Math.min(150,bottom-top));
+  const wd=Math.round(h*160/260);                     // misma proporción del dibujo
+  el.style.top=top+"px";el.style.height=h+"px";el.style.width=wd+"px";
+  w.style.setProperty("--av-space",(wd+14)+"px");     // espacio para que el texto no se encime
+  // si al reservar espacio el texto bajó una línea, vuelve a medir una vez
+  const h2=Math.max(90,Math.min(150,stat.offsetTop-6-top));
+  if(Math.abs(h2-h)>2){const w2=Math.round(h2*160/260);el.style.height=h2+"px";el.style.width=w2+"px";w.style.setProperty("--av-space",(w2+14)+"px")}
+}
+window.addEventListener("resize",()=>{if(!document.body.classList.contains("locked"))layoutAvatar()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>layoutAvatar());
 
 /* ---------- inicio ---------- */
 const NAME="Joshua Aimar";
