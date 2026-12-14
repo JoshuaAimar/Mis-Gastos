@@ -1,5 +1,5 @@
 // Cambia la versión cada vez que actualices los archivos para que el celular descargue lo nuevo.
-const VERSION = "mis-gastos-v36";
+const VERSION = "mis-gastos-v37";
 const CORE = ["./", "./index.html", "./manifest.webmanifest",
   "./icons/icon-192.png?v=32", "./icons/icon-512.png?v=32", "./icons/apple-touch-icon.png?v=32",
   "./icons/banamex.png?v=32", "./icons/bancoppel.png?v=32",
