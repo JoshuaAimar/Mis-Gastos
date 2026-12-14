@@ -132,6 +132,16 @@ details.hist[open]>summary::before{content:"▾ ";}
 details.hist ul.list li:last-child{border-bottom:0}
 details.hist .bar{margin:8px 0}
 .overdue{color:var(--red)!important;font-weight:600}
+/* Ahorro semanal para tarjetas */
+.save{background:var(--sheet);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px}
+.save-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.save-top small{color:var(--muted);display:block}
+.save-big{font-family:"Chakra Petch",Figtree,system-ui,sans-serif;font-size:34px;font-weight:700;line-height:1.1}
+.save-card{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.save-card img{width:30px;height:30px;border-radius:8px;flex:none}
+.save-card .sc-body{flex:1;min-width:0}
+.save-card .sc-head{display:flex;justify-content:space-between;gap:8px}
+.save-card small{display:block;color:var(--muted)}
 .cfg{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center;margin-top:10px}
 .cfg img{width:34px;height:34px;border-radius:9px}
 .cfg .lbl{font-size:13px;color:var(--muted);display:block}
@@ -400,6 +410,10 @@ input,select,textarea{font-size:max(16px,1em)}
 <section id="tarjetas" hidden>
   <h2 style="margin-top:6px">Próximos pagos</h2>
   <div id="ccTiles"></div>
+
+  <h2>Guarda cada semana</h2>
+  <div class="save" id="ccSave7"></div>
+  <p class="hint" style="margin:-2px 0 14px">Se recalcula solo con cada compra o pago. Cuenta esta semana y cada día de cobro antes de la fecha límite.</p>
 
   <div class="add cc-form">
     <label>Nuevo movimiento</label>
@@ -834,6 +848,66 @@ function settle(id,list=state.cardMoves){
   return n;
 }
 const shortFmt=new Intl.DateTimeFormat("es-MX",{day:"numeric",month:"short"});
+/* ---------- ahorro semanal por tarjeta ---------- */
+// semanas para juntar un pago: la semana actual + cada día de cobro que cae ANTES de la fecha límite
+function weeksUntil(due){
+  const t=today0();if(due<=t)return 0;
+  let n=1;const d=weekStart(t);d.setDate(d.getDate()+7);
+  while(d<due){n++;d.setDate(d.getDate()+7)}
+  return n;
+}
+// corte al que pertenece una fecha de pago (el último corte antes de esa fecha)
+function cutBefore(due,cut){let c=mkDate(due.getFullYear(),due.getMonth(),cut);if(c>=due)c=mkDate(due.getFullYear(),due.getMonth()-1,cut);return c}
+// un renglón por cada estado de cuenta con saldo: cuánto falta, cuántas semanas quedan y cuánto toca por semana
+function savePlan(id){
+  const c=cfg(id),t=today0();
+  return statements(activeMoves(id)).filter(s=>s.net>0).map(s=>{
+    const due=parseIso(s.due),weeks=weeksUntil(due),cutD=cutBefore(due,c.cut);
+    return {due,net:s.net,weeks,weekly:weeks?Math.ceil(s.net/weeks):s.net,open:cutD>=t,cutD};
+  });
+}
+function renderSave(){
+  const box=$("ccSave7");box.innerHTML="";
+  let total=0,urgent=0;
+  const rows=[];
+  CARDS.forEach(card=>{
+    const plan=savePlan(card.id);
+    plan.forEach(p=>{if(p.weeks)total+=p.weekly;else urgent+=p.net});
+    rows.push({card,plan});
+  });
+  const top=document.createElement("div");top.className="save-top";
+  const l=document.createElement("div");
+  const lb=document.createElement("small");lb.textContent="Esta semana aparta";
+  const big=document.createElement("div");big.className="save-big";big.textContent=money(total);
+  l.append(lb,big);top.append(l);
+  if(state.income>0&&total>0){
+    const pc=document.createElement("small");pc.style.textAlign="right";
+    pc.textContent=Math.round(total/state.income*100)+"% de tu ingreso";
+    if(total>state.income*.5)pc.className="due-soon";
+    top.append(pc);
+  }
+  box.append(top);
+  if(urgent>0){const u=document.createElement("small");u.className="overdue";u.style.display="block";u.textContent=`Además, para pagar ya (vence hoy o vencido): ${money(urgent)}`;box.append(u)}
+  rows.forEach(({card,plan})=>{
+    const r=document.createElement("div");r.className="save-card";
+    const img=document.createElement("img");img.src=card.logo;img.alt="";
+    const b=document.createElement("div");b.className="sc-body";
+    const h=document.createElement("div");h.className="sc-head";
+    const n=document.createElement("b");n.textContent=card.name;
+    const v=document.createElement("b");
+    const wk=plan.filter(p=>p.weeks).reduce((a,p)=>a+p.weekly,0);
+    v.textContent=plan.length?money(wk)+"/sem":"—";
+    h.append(n,v);b.append(h);
+    if(!plan.length){const s=document.createElement("small");s.className="paid";s.textContent="Nada pendiente ✓";b.append(s)}
+    plan.forEach(p=>{
+      const s=document.createElement("small");
+      if(!p.weeks){s.className="overdue";s.textContent=`Pago del ${shortFmt.format(p.due)}: ${money(p.net)} · págalo ya`}
+      else s.textContent=`Pago del ${shortFmt.format(p.due)}: ${money(p.net)} ÷ ${p.weeks} semana${p.weeks===1?"":"s"} = ${money(p.weekly)}`+(p.open?` · abierto hasta el corte del ${shortFmt.format(p.cutD)}`:"");
+      b.append(s);
+    });
+    r.append(img,b);box.append(r);
+  });
+}
 function renderCards(){
   if(!state.cardMoves)state.cardMoves=[];
   const t=today0();
@@ -884,6 +958,7 @@ function renderCards(){
     }
     el.append(img,body);tiles.append(el);
   });
+  renderSave();
   // selector de tarjeta
   const pk=$("ccPick");pk.innerHTML="";
   CARDS.forEach(card=>{
