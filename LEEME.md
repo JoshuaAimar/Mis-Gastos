@@ -28,3 +28,8 @@
 - Cada pago se aplica al estado de cuenta pendiente más antiguo de esa tarjeta.
 - Cuando un estado de cuenta queda pagado, sus movimientos pasan a "Historial pagado" (no se borran). Con ↺ puedes regresarlos a pendientes.
 - "Gastos del mes" se reinicia solo cada día 1; los meses pasados quedan en "Meses anteriores".
+
+## Notas rápidas
+- Apunta algo suelto: Nota, Me dieron, Tengo que dar o Me deben, con monto opcional.
+- Son apuntes: no cambian el cálculo de la semana ni de las tarjetas.
+- Al marcar una con ✓ pasa a "Resueltas" (no se borra). Toca el texto para editarla.

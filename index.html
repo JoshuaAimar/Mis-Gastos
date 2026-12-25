@@ -269,6 +269,21 @@ body.locked .lock{display:flex}
 .who-sel{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:2px 8px;font-size:16px;margin-top:4px;max-width:100%}
 .people{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .people span{display:flex;align-items:center;gap:4px;background:var(--sheet);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 12px;font-weight:600}
+/* Notas rápidas */
+.nt-types{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+.nt-types .chip{border-radius:12px;padding:10px 8px}
+.nt-text{display:block;width:100%;border:1px solid var(--line);background:var(--paper);color:inherit;font-family:inherit;line-height:1.4;border-radius:12px;padding:11px 12px;margin-bottom:8px;resize:none}
+ul.list li.nt{align-items:flex-start}
+.nt .box{width:26px;height:26px;border-radius:8px;border:2px solid var(--ink);background:none;padding:0;flex:none;display:grid;place-items:center;font-weight:800;font-size:16px;cursor:pointer;position:relative;color:var(--black)}
+.nt .box::after{content:"";position:absolute;inset:-10px}
+.nt.done .box{background:var(--gold);border-color:var(--black)}
+.nt .nt-body{flex:1;min-width:0;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.nt .nt-body b{display:block;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+.nt .nt-body small{color:var(--muted)}
+.nt.done .nt-body b{text-decoration:line-through;color:var(--muted)}
+.nt .amt.in{color:var(--green)}
+.nt .amt.out{color:var(--red)}
+.nt.done .amt{color:var(--muted)}
 /* Pantalla grande (PC) */
 @media (min-width:900px){
   .wrap,nav .in{max-width:980px}
@@ -326,6 +341,7 @@ input,select,textarea{font-size:max(16px,1em)}
   </div>
   <div class="tip"><span class="tip-ico" aria-hidden="true">💡</span><p><b>Tip del día</b><span id="tipText"></span></p></div>
   <div class="grid">
+    <button class="tile wide" data-go="notas"><img src="icons/sec-notas.svg?v=38" alt=""><b>Notas</b><small id="tsNotas">Apunta algo rápido</small></button>
     <button class="tile" data-go="semana"><img src="icons/sec-semana.svg?v=32" alt=""><b>Semana</b><small id="tsSemana">Tus gastos</small></button>
     <button class="tile" data-go="mes"><img src="icons/sec-mes.svg?v=32" alt=""><b>Mes</b><small id="tsMes">Tu resumen</small></button>
     <button class="tile" data-go="tarjetas"><img src="icons/sec-tarjetas.svg?v=32" alt=""><b>Tarjetas</b><small id="tsTarjetas">Banamex y BanCoppel</small></button>
@@ -459,6 +475,28 @@ input,select,textarea{font-size:max(16px,1em)}
   <p class="err" id="shopErr" role="status"></p>
 </section>
 
+<section id="notas" hidden>
+  <div class="sum">
+    <div><small>Tengo que dar</small><b id="ntOwe">$0</b></div>
+    <div><small>Me deben</small><b id="ntOwed">$0</b></div>
+  </div>
+  <div class="add">
+    <label for="ntText" id="ntTitle">Nota rápida</label>
+    <div class="nt-types" id="ntTypes" role="group" aria-label="Tipo de nota"></div>
+    <textarea id="ntText" class="nt-text" rows="2" maxlength="300"></textarea>
+    <div class="row">
+      <input id="ntAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="$ (opcional)" aria-label="Monto (opcional)">
+      <button class="btn" id="ntSave">Guardar</button>
+    </div>
+    <button class="btn ghost" id="ntCancel" style="width:100%;margin-top:8px" hidden>Cancelar edición</button>
+    <p class="err" id="ntErr" role="status"></p>
+    <p class="hint">Son apuntes: no cambian tu semana ni tus tarjetas.</p>
+  </div>
+  <h2>Pendientes</h2>
+  <ul class="list" id="ntList"></ul>
+  <details class="hist" id="ntHist" hidden><summary id="ntHistSum"></summary><ul class="list" id="ntDone"></ul></details>
+</section>
+
 <section id="ajustes" hidden>
   <h2 style="margin-top:6px">Tu ingreso</h2>
   <div class="field">
@@ -523,7 +561,7 @@ input,select,textarea{font-size:max(16px,1em)}
   <div class="bye-in">
     <div class="bye-check" aria-hidden="true">✓</div>
     <h2 id="byeTitle">Todo guardado</h2>
-    <p id="byeText">Tus gastos, tarjetas, fijos y listas quedaron guardados y cifrados.</p>
+    <p id="byeText">Tus gastos, tarjetas, fijos, listas y notas quedaron guardados y cifrados.</p>
     <p class="bye-name" id="byeName">Hasta pronto, Joshua 👋</p>
   </div>
 </div>
@@ -533,6 +571,7 @@ input,select,textarea{font-size:max(16px,1em)}
   <button data-tab="fijos"><img src="icons/sec-fijos.svg?v=32" alt="">Fijos</button>
   <button data-tab="tarjetas"><img src="icons/sec-tarjetas.svg?v=32" alt="">Tarjetas</button>
   <button data-tab="super"><img src="icons/sec-compras.svg?v=32" alt="">Compras</button>
+  <button data-tab="notas"><img src="icons/sec-notas.svg?v=38" alt="">Notas</button>
   <button data-tab="ajustes"><img src="icons/sec-ajustes.svg?v=32" alt="">Ajustes</button>
 </div></nav>
 
@@ -552,7 +591,7 @@ const LEGACY="mis-gastos", VAULT="mis-gastos-vault", FAILS="mis-gastos-fails";
 const VAULT_PREV="mis-gastos-vault-prev"; // copia de seguridad automática (la última vez que abriste la app)
 const SCHEMA=3; // sube este número solo si cambias la forma de los datos, y agrega el paso en migrate()
 const ITER=600000;
-const DEFAULT_STATE=()=>({income:0,payday:1,savingPct:10,autoLock:5,fixed:[],expenses:[],cards:{},cardMoves:[],people:["Joshua"]});
+const DEFAULT_STATE=()=>({income:0,payday:1,savingPct:10,autoLock:5,fixed:[],expenses:[],cards:{},cardMoves:[],people:["Joshua"],notes:[]});
 const DEFAULT_SHOP=()=>["Cera","Desodorante","Cremas","Navajas"].map((n,i)=>({id:"s"+i,name:n,done:false}));
 let key=null, salt=null, pinLen=null, writing=Promise.resolve();
 const enc=new TextEncoder(), dec=new TextDecoder();
@@ -577,7 +616,7 @@ function readVault(){return parseVault(localStorage.getItem(VAULT))||parseVault(
 // actualiza los datos viejos a la forma nueva sin perder nada
 function migrate(st){
   st=Object.assign(DEFAULT_STATE(),st||{});
-  ["fixed","expenses","cardMoves"].forEach(k=>{if(!Array.isArray(st[k]))st[k]=[]});
+  ["fixed","expenses","cardMoves","notes"].forEach(k=>{if(!Array.isArray(st[k]))st[k]=[]});
   const from=Number(st.schema)||1;
   if(from<2){
     // v2: cada pago se asigna al estado de cuenta pendiente más antiguo y lo ya pagado pasa al historial
@@ -753,6 +792,7 @@ function render(){
   });
   renderCards();
   renderShop();
+  renderNotes();
 }
 
 /* ---------- meses anteriores ---------- */
@@ -1147,6 +1187,75 @@ $("shopAdd").onclick=()=>{
 $("shopNew").addEventListener("keydown",e=>{if(e.key==="Enter")$("shopAdd").click()});
 $("shopReset").onclick=()=>{state.shop.forEach(x=>x.done=false);persist();renderShop()};
 
+/* ---------- notas rápidas ---------- */
+// cada nota: {id, t: fecha, type, text, amount (0 = sin monto), done}
+const NOTE_TYPES=[
+  {id:"nota",name:"Nota",ph:"Ej. Preguntar por el seguro"},
+  {id:"dieron",name:"Me dieron",ph:"Ej. Mamá me dio para la luz"},
+  {id:"debo",name:"Tengo que dar",ph:"Ej. A Luis, de la cena"},
+  {id:"deben",name:"Me deben",ph:"Ej. Ana, del Uber"}
+];
+let noteType="nota", noteEdit=null;
+const noteKind=n=>NOTE_TYPES.find(k=>k.id===n.type)||NOTE_TYPES[0];
+const notePending=type=>(state.notes||[]).filter(n=>n.type===type&&!n.done).reduce((a,n)=>a+(n.amount||0),0);
+function resetNoteForm(){noteEdit=null;noteType="nota";$("ntText").value="";$("ntAmt").value="";$("ntErr").textContent=""}
+function renderNotes(){
+  if(!Array.isArray(state.notes))state.notes=[];
+  const box=$("ntTypes");box.innerHTML="";
+  NOTE_TYPES.forEach(k=>{
+    const b=document.createElement("button");b.className="chip";b.textContent=k.name;b.setAttribute("aria-pressed",k.id===noteType);
+    b.onclick=()=>{noteType=k.id;renderNotes()};box.append(b);
+  });
+  $("ntText").placeholder=NOTE_TYPES.find(k=>k.id===noteType).ph;
+  $("ntTitle").textContent=noteEdit?"Editar nota":"Nota rápida";
+  $("ntSave").textContent=noteEdit?"Guardar cambios":"Guardar";
+  $("ntCancel").hidden=!noteEdit;
+  $("ntOwe").textContent=money(notePending("debo"));
+  $("ntOwed").textContent=money(notePending("deben"));
+  const row=n=>{
+    const el=document.createElement("li");el.className="nt"+(n.done?" done":"");
+    const label=n.text||noteKind(n).name;
+    const ck=document.createElement("button");ck.className="box";ck.textContent=n.done?"✓":"";
+    ck.setAttribute("aria-pressed",!!n.done);ck.setAttribute("aria-label","Marcar como resuelta: "+label);
+    ck.onclick=()=>{n.done=!n.done;persist();renderNotes()};
+    const w=document.createElement("button");w.className="nt-body";w.setAttribute("aria-label","Editar: "+label);
+    const b=document.createElement("b");b.textContent=label;
+    const s=document.createElement("small");s.textContent=noteKind(n).name+", "+dayFmt.format(new Date(n.t));
+    w.append(b,s);
+    w.onclick=()=>{
+      noteEdit=n.id;noteType=noteKind(n).id;$("ntText").value=n.text||"";$("ntErr").textContent="";
+      $("ntAmt").value=n.amount?String(n.amount):"";formatMoneyInput($("ntAmt"));
+      renderNotes();window.scrollTo(0,0);$("ntText").focus();
+    };
+    el.append(ck,w);
+    if(n.amount){const a=document.createElement("span");a.className="amt"+(n.type==="debo"?" out":n.type==="nota"?"":" in");a.textContent=money(n.amount);el.append(a)}
+    const d=document.createElement("button");d.className="del";d.textContent="×";d.setAttribute("aria-label","Borrar nota: "+label);
+    d.onclick=()=>{
+      if(!confirm(`¿Borrar la nota "${label}"?`))return;
+      state.notes=state.notes.filter(x=>x.id!==n.id);if(noteEdit===n.id)resetNoteForm();
+      persist();renderNotes();
+    };
+    el.append(d);return el;
+  };
+  const sorted=[...state.notes].sort((a,b)=>b.t-a.t), pend=sorted.filter(n=>!n.done), done=sorted.filter(n=>n.done);
+  const pl=$("ntList");pl.innerHTML="";
+  if(!pend.length)pl.innerHTML='<li class="empty">No tienes notas pendientes.</li>';
+  pend.forEach(n=>pl.append(row(n)));
+  const dl=$("ntDone");dl.innerHTML="";done.forEach(n=>dl.append(row(n)));
+  $("ntHist").hidden=!done.length;$("ntHistSum").textContent=`Resueltas (${done.length})`;
+}
+$("ntSave").onclick=()=>{
+  const text=$("ntText").value.trim(), raw=$("ntAmt").value.trim(), amount=raw?parseMoney(raw)||0:0;
+  if(!text){$("ntErr").textContent="Escribe qué quieres recordar.";$("ntText").focus();return}
+  const old=noteEdit&&state.notes.find(n=>n.id===noteEdit);
+  if(old)Object.assign(old,{type:noteType,text,amount});
+  else state.notes.push({id:uid(),t:Date.now(),type:noteType,text,amount,done:false});
+  resetNoteForm();persist();renderNotes();
+};
+$("ntCancel").onclick=()=>{resetNoteForm();renderNotes()};
+$("ntAmt").addEventListener("input",()=>{formatMoneyInput($("ntAmt"));const n=$("ntAmt").value.length;$("ntAmt").setSelectionRange(n,n)});
+$("ntAmt").addEventListener("keydown",e=>{if(e.key==="Enter")$("ntSave").click()});
+
 /* ---------- actions ---------- */
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 $("save").onclick=()=>{
@@ -1196,13 +1305,13 @@ document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showTab(b.datase
 $("homeBtn").onclick=()=>showTab("inicio");
 $("logoutBtn").onclick=async()=>{
   // si estaba escribiendo un gasto sin guardar, avisar
-  const pendingText=["amt","ccAmt","fAmt"].some(id=>$(id).value.trim());
-  if(pendingText&&!confirm("Tienes un monto escrito sin guardar. ¿Salir de todos modos?"))return;
+  const pendingText=["amt","ccAmt","fAmt","ntText","ntAmt"].some(id=>$(id).value.trim());
+  if(pendingText&&!confirm("Tienes algo escrito sin guardar. ¿Salir de todos modos?"))return;
   await writing;
   const bye=$("bye");
   bye.classList.toggle("bad",!saveOk);
   $("byeTitle").textContent=saveOk?"Todo guardado":"Algo no se guardó";
-  $("byeText").textContent=saveOk?"Tus gastos, tarjetas, fijos y listas quedaron guardados y cifrados.":"Revisa que el navegador permita almacenamiento antes de cerrar.";
+  $("byeText").textContent=saveOk?"Tus gastos, tarjetas, fijos, listas y notas quedaron guardados y cifrados.":"Revisa que el navegador permita almacenamiento antes de cerrar.";
   $("byeName").textContent="Hasta pronto, "+NAME.split(" ")[0]+" 👋";
   $("toast").classList.remove("show");
   bye.hidden=false;
@@ -1356,6 +1465,8 @@ function renderHome(){
   const shop=Array.isArray(state.shop)?state.shop:[];
   const pend=shop.filter(x=>!x.done).length;
   $("tsSuper").textContent=shop.length?(pend?`${pend} por comprar`:"Todo comprado ✓"):"Tu lista";
+  const nts=(state.notes||[]).filter(n=>!n.done).length, owe=notePending("debo");
+  $("tsNotas").textContent=owe>0?`Tienes que dar ${money(owe)}`:nts?`${nts} pendiente${nts===1?"":"s"}`:"Apunta algo rápido";
 }
 
 /* ---------- bloqueo ---------- */
@@ -1380,6 +1491,7 @@ function lock(){
   if(!key)return;
   key=null;salt=null;state=DEFAULT_STATE();
   ["amt","note","inc","sav","curPin","newPin","newPin2","ccConcept","ccAmt","shopNew","fName","fAmt"].forEach(id=>$(id).value="");
+  resetNoteForm();
   render();mode="unlock";$("lockErr").textContent="";showLock();
 }
 function unlocked(){
@@ -1551,6 +1663,15 @@ function buildStatement(vaultStr){
   if(Array.isArray(state.shop)&&state.shop.length){
     L.push(line("-"),"LISTA PERSONAL HYGIENE",line("-"));
     state.shop.forEach(x=>L.push((x.done?"[x] ":"[ ] ")+x.name));L.push("");
+  }
+  // notas
+  if((state.notes||[]).length){
+    L.push(line("-"),"NOTAS RÁPIDAS",line("-"));
+    [...state.notes].sort((a,b)=>a.t-b.t).forEach(n=>{
+      L.push(lr(`${n.done?"[x]":"[ ]"} ${dfmt(new Date(n.t))}  ${noteKind(n).name}`,n.amount?num(n.amount):""));
+      String(n.text).split("\n").forEach(t=>L.push("    "+t));
+    });
+    L.push("");
   }
   L.push(line("="),"Para restaurar: Money Club > Ajustes > Restaurar respaldo, y elige este",
     "archivo. Necesitas el PIN que tenías al descargarlo. No edites el bloque",
