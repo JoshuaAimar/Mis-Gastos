@@ -270,8 +270,6 @@ body.locked .lock{display:flex}
 .people{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .people span{display:flex;align-items:center;gap:4px;background:var(--sheet);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 12px;font-weight:600}
 /* Notas rápidas */
-.nt-types{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
-.nt-types .chip{border-radius:12px;padding:10px 8px}
 .nt-text{display:block;width:100%;border:1px solid var(--line);background:var(--paper);color:inherit;font-family:inherit;line-height:1.4;border-radius:12px;padding:11px 12px;margin-bottom:8px;resize:none}
 ul.list li.nt{align-items:flex-start}
 .nt .box{width:26px;height:26px;border-radius:8px;border:2px solid var(--ink);background:none;padding:0;flex:none;display:grid;place-items:center;font-weight:800;font-size:16px;cursor:pointer;position:relative;color:var(--black)}
@@ -281,9 +279,6 @@ ul.list li.nt{align-items:flex-start}
 .nt .nt-body b{display:block;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
 .nt .nt-body small{color:var(--muted)}
 .nt.done .nt-body b{text-decoration:line-through;color:var(--muted)}
-.nt .amt.in{color:var(--green)}
-.nt .amt.out{color:var(--red)}
-.nt.done .amt{color:var(--muted)}
 /* Pantalla grande (PC) */
 @media (min-width:900px){
   .wrap,nav .in{max-width:980px}
@@ -476,23 +471,14 @@ input,select,textarea{font-size:max(16px,1em)}
 </section>
 
 <section id="notas" hidden>
-  <div class="sum">
-    <div><small>Tengo que dar</small><b id="ntOwe">$0</b></div>
-    <div><small>Me deben</small><b id="ntOwed">$0</b></div>
-  </div>
   <div class="add">
     <label for="ntText" id="ntTitle">Nota rápida</label>
-    <div class="nt-types" id="ntTypes" role="group" aria-label="Tipo de nota"></div>
-    <textarea id="ntText" class="nt-text" rows="2" maxlength="300"></textarea>
-    <div class="row">
-      <input id="ntAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="$ (opcional)" aria-label="Monto (opcional)">
-      <button class="btn" id="ntSave">Guardar</button>
-    </div>
+    <textarea id="ntText" class="nt-text" rows="3" maxlength="300" placeholder="Escribe lo que quieras recordar"></textarea>
+    <button class="btn" id="ntSave" style="width:100%">Guardar</button>
     <button class="btn ghost" id="ntCancel" style="width:100%;margin-top:8px" hidden>Cancelar edición</button>
     <p class="err" id="ntErr" role="status"></p>
-    <p class="hint">Son apuntes: no cambian tu semana ni tus tarjetas.</p>
   </div>
-  <h2>Pendientes</h2>
+  <h2>Tus notas</h2>
   <ul class="list" id="ntList"></ul>
   <details class="hist" id="ntHist" hidden><summary id="ntHistSum"></summary><ul class="list" id="ntDone"></ul></details>
 </section>
@@ -644,6 +630,13 @@ function migrate(st){
     });
   }
   if(!Array.isArray(st.people)||!st.people.length)st.people=["Joshua"];
+  // notas de la v38 (traían tipo y monto): se pasan al texto para no perder nada
+  const oldTypes={dieron:"Me dieron",debo:"Tengo que dar",deben:"Me deben"};
+  st.notes.forEach(n=>{
+    if(oldTypes[n.type])n.text=oldTypes[n.type]+": "+n.text;
+    if(n.amount)n.text+=` (${money(n.amount)})`;
+    delete n.type;delete n.amount;
+  });
   st.schema=SCHEMA;
   return st;
 }
@@ -1188,47 +1181,29 @@ $("shopNew").addEventListener("keydown",e=>{if(e.key==="Enter")$("shopAdd").clic
 $("shopReset").onclick=()=>{state.shop.forEach(x=>x.done=false);persist();renderShop()};
 
 /* ---------- notas rápidas ---------- */
-// cada nota: {id, t: fecha, type, text, amount (0 = sin monto), done}
-const NOTE_TYPES=[
-  {id:"nota",name:"Nota",ph:"Ej. Preguntar por el seguro"},
-  {id:"dieron",name:"Me dieron",ph:"Ej. Mamá me dio para la luz"},
-  {id:"debo",name:"Tengo que dar",ph:"Ej. A Luis, de la cena"},
-  {id:"deben",name:"Me deben",ph:"Ej. Ana, del Uber"}
-];
-let noteType="nota", noteEdit=null;
-const noteKind=n=>NOTE_TYPES.find(k=>k.id===n.type)||NOTE_TYPES[0];
-const notePending=type=>(state.notes||[]).filter(n=>n.type===type&&!n.done).reduce((a,n)=>a+(n.amount||0),0);
-function resetNoteForm(){noteEdit=null;noteType="nota";$("ntText").value="";$("ntAmt").value="";$("ntErr").textContent=""}
+// cada nota: {id, t: fecha, text, done}
+let noteEdit=null;
+function resetNoteForm(){noteEdit=null;$("ntText").value="";$("ntErr").textContent=""}
 function renderNotes(){
   if(!Array.isArray(state.notes))state.notes=[];
-  const box=$("ntTypes");box.innerHTML="";
-  NOTE_TYPES.forEach(k=>{
-    const b=document.createElement("button");b.className="chip";b.textContent=k.name;b.setAttribute("aria-pressed",k.id===noteType);
-    b.onclick=()=>{noteType=k.id;renderNotes()};box.append(b);
-  });
-  $("ntText").placeholder=NOTE_TYPES.find(k=>k.id===noteType).ph;
   $("ntTitle").textContent=noteEdit?"Editar nota":"Nota rápida";
   $("ntSave").textContent=noteEdit?"Guardar cambios":"Guardar";
   $("ntCancel").hidden=!noteEdit;
-  $("ntOwe").textContent=money(notePending("debo"));
-  $("ntOwed").textContent=money(notePending("deben"));
   const row=n=>{
     const el=document.createElement("li");el.className="nt"+(n.done?" done":"");
-    const label=n.text||noteKind(n).name;
+    const label=n.text;
     const ck=document.createElement("button");ck.className="box";ck.textContent=n.done?"✓":"";
     ck.setAttribute("aria-pressed",!!n.done);ck.setAttribute("aria-label","Marcar como resuelta: "+label);
     ck.onclick=()=>{n.done=!n.done;persist();renderNotes()};
     const w=document.createElement("button");w.className="nt-body";w.setAttribute("aria-label","Editar: "+label);
     const b=document.createElement("b");b.textContent=label;
-    const s=document.createElement("small");s.textContent=noteKind(n).name+", "+dayFmt.format(new Date(n.t));
+    const s=document.createElement("small");s.textContent=dayFmt.format(new Date(n.t));
     w.append(b,s);
     w.onclick=()=>{
-      noteEdit=n.id;noteType=noteKind(n).id;$("ntText").value=n.text||"";$("ntErr").textContent="";
-      $("ntAmt").value=n.amount?String(n.amount):"";formatMoneyInput($("ntAmt"));
+      noteEdit=n.id;$("ntText").value=n.text;$("ntErr").textContent="";
       renderNotes();window.scrollTo(0,0);$("ntText").focus();
     };
     el.append(ck,w);
-    if(n.amount){const a=document.createElement("span");a.className="amt"+(n.type==="debo"?" out":n.type==="nota"?"":" in");a.textContent=money(n.amount);el.append(a)}
     const d=document.createElement("button");d.className="del";d.textContent="×";d.setAttribute("aria-label","Borrar nota: "+label);
     d.onclick=()=>{
       if(!confirm(`¿Borrar la nota "${label}"?`))return;
@@ -1239,22 +1214,20 @@ function renderNotes(){
   };
   const sorted=[...state.notes].sort((a,b)=>b.t-a.t), pend=sorted.filter(n=>!n.done), done=sorted.filter(n=>n.done);
   const pl=$("ntList");pl.innerHTML="";
-  if(!pend.length)pl.innerHTML='<li class="empty">No tienes notas pendientes.</li>';
+  if(!pend.length)pl.innerHTML='<li class="empty">Aún no tienes notas.</li>';
   pend.forEach(n=>pl.append(row(n)));
   const dl=$("ntDone");dl.innerHTML="";done.forEach(n=>dl.append(row(n)));
   $("ntHist").hidden=!done.length;$("ntHistSum").textContent=`Resueltas (${done.length})`;
 }
 $("ntSave").onclick=()=>{
-  const text=$("ntText").value.trim(), raw=$("ntAmt").value.trim(), amount=raw?parseMoney(raw)||0:0;
+  const text=$("ntText").value.trim();
   if(!text){$("ntErr").textContent="Escribe qué quieres recordar.";$("ntText").focus();return}
   const old=noteEdit&&state.notes.find(n=>n.id===noteEdit);
-  if(old)Object.assign(old,{type:noteType,text,amount});
-  else state.notes.push({id:uid(),t:Date.now(),type:noteType,text,amount,done:false});
+  if(old)old.text=text;
+  else state.notes.push({id:uid(),t:Date.now(),text,done:false});
   resetNoteForm();persist();renderNotes();
 };
 $("ntCancel").onclick=()=>{resetNoteForm();renderNotes()};
-$("ntAmt").addEventListener("input",()=>{formatMoneyInput($("ntAmt"));const n=$("ntAmt").value.length;$("ntAmt").setSelectionRange(n,n)});
-$("ntAmt").addEventListener("keydown",e=>{if(e.key==="Enter")$("ntSave").click()});
 
 /* ---------- actions ---------- */
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -1305,7 +1278,7 @@ document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>showTab(b.datase
 $("homeBtn").onclick=()=>showTab("inicio");
 $("logoutBtn").onclick=async()=>{
   // si estaba escribiendo un gasto sin guardar, avisar
-  const pendingText=["amt","ccAmt","fAmt","ntText","ntAmt"].some(id=>$(id).value.trim());
+  const pendingText=["amt","ccAmt","fAmt","ntText"].some(id=>$(id).value.trim());
   if(pendingText&&!confirm("Tienes algo escrito sin guardar. ¿Salir de todos modos?"))return;
   await writing;
   const bye=$("bye");
@@ -1465,8 +1438,8 @@ function renderHome(){
   const shop=Array.isArray(state.shop)?state.shop:[];
   const pend=shop.filter(x=>!x.done).length;
   $("tsSuper").textContent=shop.length?(pend?`${pend} por comprar`:"Todo comprado ✓"):"Tu lista";
-  const nts=(state.notes||[]).filter(n=>!n.done).length, owe=notePending("debo");
-  $("tsNotas").textContent=owe>0?`Tienes que dar ${money(owe)}`:nts?`${nts} pendiente${nts===1?"":"s"}`:"Apunta algo rápido";
+  const nts=(state.notes||[]).filter(n=>!n.done).length;
+  $("tsNotas").textContent=nts?`${nts} nota${nts===1?"":"s"}`:"Apunta algo rápido";
 }
 
 /* ---------- bloqueo ---------- */
@@ -1668,7 +1641,7 @@ function buildStatement(vaultStr){
   if((state.notes||[]).length){
     L.push(line("-"),"NOTAS RÁPIDAS",line("-"));
     [...state.notes].sort((a,b)=>a.t-b.t).forEach(n=>{
-      L.push(lr(`${n.done?"[x]":"[ ]"} ${dfmt(new Date(n.t))}  ${noteKind(n).name}`,n.amount?num(n.amount):""));
+      L.push(`${n.done?"[x]":"[ ]"} ${dfmt(new Date(n.t))}`);
       String(n.text).split("\n").forEach(t=>L.push("    "+t));
     });
     L.push("");
